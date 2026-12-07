@@ -5,362 +5,366 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Happy Birthday Abby & Christmas Party!</title>
 <style>
-  :root{
-    --pink:#ff4f9a; --yellow:#ffd23f; --teal:#2ec4b6; --purple:#7b2ff7;
-    --red:#e63946; --green:#1f8a4c; --gold:#f4c430; --snow:#f7fbff;
-  }
+  :root{--pink:#ff4f9a;--yellow:#ffd23f;--teal:#2ec4b6;--purple:#7b2ff7;--red:#e63946;--green:#1f8a4c;--gold:#f4c430}
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:#fff;overflow-x:hidden;background:#1a0b3d}
-  canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:#fff}
 
-  /* ---------- NAV ---------- */
-  nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:8px;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);padding:6px;border-radius:999px}
-  nav a{color:#fff;text-decoration:none;font-weight:700;font-size:.9rem;padding:8px 16px;border-radius:999px;transition:background .2s}
-  nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.2);outline:none}
+  /* Fixed 1920x1080 stage, scaled to fit any screen (letterboxed) */
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#1a0b3d}
+  canvas#fx{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;z-index:50}
 
-  section{min-height:100vh;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:90px 20px 60px;text-align:center;overflow:hidden}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 120px;opacity:0;transform:scale(1.08);transition:opacity 1s ease,transform 1.2s ease;overflow:hidden}
+  .slide.active{opacity:1;transform:scale(1);z-index:2}
+  .slide.leaving{opacity:0;transform:scale(.94);z-index:1}
 
-  /* ---------- BIRTHDAY ---------- */
-  #birthday{background:linear-gradient(135deg,#7b2ff7 0%,#f107a3 50%,#ff9f1c 100%);background-size:300% 300%;animation:bgshift 12s ease infinite}
+  /* elements that animate in each time a slide becomes active */
+  .in{opacity:0;transform:translateY(60px)}
+  .slide.active .in{animation:rise-in .9s cubic-bezier(.2,1.3,.4,1) forwards}
+  .d1{animation-delay:.2s!important}.d2{animation-delay:.45s!important}.d3{animation-delay:.7s!important}.d4{animation-delay:.95s!important}.d5{animation-delay:1.2s!important}
+  @keyframes rise-in{to{opacity:1;transform:none}}
+
+  /* ---------- Birthday backgrounds ---------- */
+  .bday-bg{background:linear-gradient(135deg,#7b2ff7 0%,#f107a3 50%,#ff9f1c 100%);background-size:300% 300%;animation:bgshift 10s ease infinite}
+  .bday-bg2{background:linear-gradient(135deg,#ff9f1c 0%,#f107a3 55%,#7b2ff7 100%);background-size:300% 300%;animation:bgshift 10s ease infinite}
   @keyframes bgshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-  .kicker{font-weight:800;letter-spacing:.3em;text-transform:uppercase;font-size:.85rem;background:rgba(255,255,255,.18);padding:8px 18px;border-radius:999px;margin-bottom:18px;animation:pop .8s cubic-bezier(.2,1.6,.4,1) both}
-  h1.bday{font-size:clamp(2.6rem,9vw,7rem);line-height:1;font-weight:900;text-shadow:0 6px 0 rgba(0,0,0,.18)}
-  h1.bday span{display:inline-block;animation:bounce 1.6s ease-in-out infinite}
-  h1.bday .name{display:block;font-size:1.35em;background:linear-gradient(90deg,var(--yellow),#fff,var(--yellow));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite;margin-top:.1em;text-shadow:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
-  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-  @keyframes shine{to{background-position:200% center}}
-  @keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-  .sub{font-size:clamp(1rem,2.4vw,1.35rem);max-width:640px;margin:22px auto 8px;opacity:.95;line-height:1.5}
 
-  /* cake */
-  .cake-wrap{margin:26px 0 10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;border:none;background:none}
-  .cake{position:relative;width:220px;height:170px;margin:0 auto}
-  .layer{position:absolute;left:50%;transform:translateX(-50%);border-radius:14px}
-  .l1{bottom:0;width:220px;height:62px;background:#ff7eb6;box-shadow:inset 0 -10px 0 rgba(0,0,0,.12)}
-  .l2{bottom:58px;width:176px;height:54px;background:#fff0f6;box-shadow:inset 0 -8px 0 rgba(0,0,0,.08)}
-  .drip{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);width:176px;height:18px;background:radial-gradient(circle at 10px 0,#ff4f9a 10px,transparent 11px) repeat-x;background-size:22px 18px}
-  .plate{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:260px;height:14px;background:#e9e3ff;border-radius:50%}
-  .candles{position:absolute;bottom:112px;left:50%;transform:translateX(-50%);display:flex;gap:22px}
-  .candle{width:10px;height:38px;border-radius:3px;background:repeating-linear-gradient(45deg,#fff 0 6px,var(--teal) 6px 12px);position:relative}
-  .flame{position:absolute;left:50%;top:-22px;width:14px;height:22px;transform:translateX(-50%);background:radial-gradient(circle at 50% 70%,#fff 0 20%,var(--yellow) 40%,#ff7b00 75%,transparent 76%);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:flicker .18s ease-in-out infinite alternate;transform-origin:50% 100%}
-  @keyframes flicker{from{transform:translateX(-50%) scale(1) rotate(-3deg)}to{transform:translateX(-50%) scale(1.1,.92) rotate(3deg)}}
-  .blown .flame{animation:none;opacity:0;transition:opacity .3s}
-  .smoke{position:absolute;left:50%;top:-30px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.7);opacity:0}
-  .blown .smoke{animation:smoke 1.4s ease-out forwards}
-  @keyframes smoke{0%{opacity:.8;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-50px) scale(4)}}
-  .hint{font-size:.95rem;font-weight:700;margin-top:14px;background:rgba(0,0,0,.2);display:inline-block;padding:8px 16px;border-radius:999px;animation:pulse 1.8s ease-in-out infinite}
-  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .kicker{font-weight:800;letter-spacing:.3em;text-transform:uppercase;font-size:30px;background:rgba(255,255,255,.18);padding:14px 34px;border-radius:999px;margin-bottom:30px}
+  h1.bday{font-size:170px;line-height:1;font-weight:900;text-shadow:0 10px 0 rgba(0,0,0,.18)}
+  h1.bday span{display:inline-block;animation:bounce 1.6s ease-in-out infinite}
+  .name{display:block;font-size:240px;line-height:1.05;font-weight:900;background:linear-gradient(90deg,var(--yellow),#fff,var(--yellow));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite;filter:drop-shadow(0 10px 0 rgba(0,0,0,.18))}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+  @keyframes shine{to{background-position:200% center}}
+  .sub{font-size:44px;max-width:1400px;line-height:1.4;opacity:.95}
 
   /* balloons */
-  .balloon{position:absolute;bottom:-160px;width:70px;height:88px;border-radius:50% 50% 48% 48%/55% 55% 45% 45%;animation:rise linear infinite;opacity:.92;z-index:1}
-  .balloon::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:90px;background:rgba(255,255,255,.6);transform:translateX(-50%)}
-  .balloon::before{content:"";position:absolute;left:50%;top:calc(100% - 2px);border:7px solid transparent;border-bottom-color:inherit;transform:translateX(-50%) rotate(180deg)}
-  .balloon i{position:absolute;top:16px;left:16px;width:14px;height:22px;border-radius:50%;background:rgba(255,255,255,.45)}
-  @keyframes rise{0%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-60vh) rotate(4deg)}100%{transform:translateY(-130vh) rotate(-4deg)}}
-  .bday-content{position:relative;z-index:2}
+  .balloons{position:absolute;inset:0;pointer-events:none}
+  .balloon{position:absolute;bottom:-260px;border-radius:50% 50% 48% 48%/55% 55% 45% 45%;animation:float-up linear infinite;opacity:.9}
+  .balloon::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:140px;background:rgba(255,255,255,.6);transform:translateX(-50%)}
+  .balloon i{position:absolute;top:18%;left:20%;width:20%;height:25%;border-radius:50%;background:rgba(255,255,255,.45)}
+  @keyframes float-up{0%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-700px) rotate(5deg)}100%{transform:translateY(-1500px) rotate(-5deg)}}
+  .content{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center}
 
-  .wishes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px;max-width:760px}
-  .wish{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35);padding:12px 18px;border-radius:16px;font-weight:700;animation:float 4s ease-in-out infinite}
-  .wish:nth-child(2){animation-delay:.5s}.wish:nth-child(3){animation-delay:1s}.wish:nth-child(4){animation-delay:1.5s}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  /* cake slide */
+  .content.cake-row{display:flex;flex-direction:row;align-items:center;gap:140px}
+  .cake{position:relative;width:440px;height:360px;flex:none}
+  .layer{position:absolute;left:50%;transform:translateX(-50%);border-radius:26px}
+  .l1{bottom:0;width:440px;height:130px;background:#ff7eb6;box-shadow:inset 0 -18px 0 rgba(0,0,0,.12)}
+  .l2{bottom:122px;width:350px;height:110px;background:#fff0f6;box-shadow:inset 0 -14px 0 rgba(0,0,0,.08)}
+  .drip{position:absolute;bottom:208px;left:50%;transform:translateX(-50%);width:350px;height:34px;background:radial-gradient(circle at 18px 0,#ff4f9a 18px,transparent 19px) repeat-x;background-size:40px 34px}
+  .plate{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);width:520px;height:28px;background:#e9e3ff;border-radius:50%}
+  .candles{position:absolute;bottom:232px;left:50%;transform:translateX(-50%);display:flex;gap:46px}
+  .candle{width:20px;height:76px;border-radius:5px;background:repeating-linear-gradient(45deg,#fff 0 12px,var(--teal) 12px 24px);position:relative}
+  .flame{position:absolute;left:50%;top:-44px;width:28px;height:44px;transform:translateX(-50%);background:radial-gradient(circle at 50% 70%,#fff 0 20%,var(--yellow) 40%,#ff7b00 75%,transparent 76%);border-radius:50%/60% 60% 40% 40%;animation:flicker .18s ease-in-out infinite alternate;transform-origin:50% 100%;transition:opacity .3s}
+  @keyframes flicker{from{transform:translateX(-50%) scale(1) rotate(-3deg)}to{transform:translateX(-50%) scale(1.1,.92) rotate(3deg)}}
+  .smoke{position:absolute;left:50%;top:-56px;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.7);opacity:0}
+  .cake.blown .flame{opacity:0}
+  .cake.blown .smoke{animation:smoke 1.4s ease-out forwards}
+  @keyframes smoke{0%{opacity:.8;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-100px) scale(5)}}
+  .wish-col{display:flex;flex-direction:column;align-items:flex-start;gap:26px;text-align:left}
+  .wish-col h2{font-size:96px;font-weight:900;line-height:1}
+  .wish{background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.35);padding:18px 32px;border-radius:24px;font-weight:800;font-size:44px}
 
-  .scroll-cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:#fff;text-decoration:none;font-weight:800;font-size:.9rem;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:3}
-  .scroll-cue b{font-size:1.6rem;animation:bounce 1.4s ease-in-out infinite}
-
-  /* ---------- CHRISTMAS ---------- */
-  #christmas{background:radial-gradient(ellipse at top,#1d3b6b 0%,#0b1a33 60%,#050d1c 100%)}
-  #christmas::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:radial-gradient(ellipse at 20% 100%,#fff 40%,transparent 41%),radial-gradient(ellipse at 60% 100%,#fff 45%,transparent 46%),radial-gradient(ellipse at 95% 100%,#fff 40%,transparent 41%);background-size:60% 180px,70% 200px,50% 170px;background-repeat:no-repeat;background-position:0 100%,40% 100%,100% 100%;opacity:.95}
-  .xmas-content{position:relative;z-index:2;display:grid;grid-template-columns:1fr;gap:28px;align-items:center;max-width:1100px;width:100%}
-  @media(min-width:860px){.xmas-content{grid-template-columns:320px 1fr;text-align:left}}
-  .lights{position:absolute;top:70px;left:0;right:0;display:flex;justify-content:space-around;z-index:2}
-  .lights::before{content:"";position:absolute;top:0;left:0;right:0;height:22px;border-bottom:2px solid #2b3d2b;border-radius:0 0 50% 50%}
-  .bulb{width:14px;height:22px;border-radius:50%;margin-top:14px;animation:glow 1.2s ease-in-out infinite alternate}
+  /* ---------- Christmas backgrounds ---------- */
+  .xmas-bg{background:radial-gradient(ellipse at top,#1d3b6b 0%,#0b1a33 60%,#050d1c 100%)}
+  .xmas-bg2{background:radial-gradient(ellipse at top,#6b1d2a 0%,#3a0b14 60%,#1c050a 100%)}
+  .snowbank{position:absolute;left:0;right:0;bottom:0;height:150px;z-index:2;background:radial-gradient(ellipse at 20% 100%,#fff 40%,transparent 41%),radial-gradient(ellipse at 60% 100%,#fff 45%,transparent 46%),radial-gradient(ellipse at 95% 100%,#fff 40%,transparent 41%);background-size:60% 300px,70% 330px,50% 280px;background-repeat:no-repeat;background-position:0 100%,40% 100%,100% 100%}
+  .lights{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;z-index:3}
+  .lights::before{content:"";position:absolute;top:0;left:0;right:0;height:34px;border-bottom:3px solid #2b3d2b;border-radius:0 0 50% 50%}
+  .bulb{width:24px;height:36px;border-radius:50%;margin-top:22px;animation:glow 1.2s ease-in-out infinite alternate}
   .bulb:nth-child(4n+1){background:var(--red);color:var(--red)}
   .bulb:nth-child(4n+2){background:var(--gold);color:var(--gold);animation-delay:.3s}
   .bulb:nth-child(4n+3){background:#3fa7ff;color:#3fa7ff;animation-delay:.6s}
   .bulb:nth-child(4n+4){background:#3ddc84;color:#3ddc84;animation-delay:.9s}
-  @keyframes glow{from{opacity:.35;box-shadow:none}to{opacity:1;box-shadow:0 0 14px 4px currentColor}}
+  @keyframes glow{from{opacity:.35;box-shadow:none}to{opacity:1;box-shadow:0 0 24px 6px currentColor}}
 
-  /* tree */
-  .tree{position:relative;width:260px;height:340px;margin:0 auto}
-  .star{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:52px;color:var(--gold);animation:spin 6s linear infinite;text-shadow:0 0 18px var(--gold);line-height:1}
+  .xmas-row{display:flex;align-items:center;gap:110px;position:relative;z-index:3}
+  .tree{position:relative;width:460px;height:600px;flex:none}
+  .star{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:96px;color:var(--gold);animation:spin 6s linear infinite;text-shadow:0 0 30px var(--gold);line-height:1;z-index:3}
   @keyframes spin{0%{transform:translateX(-50%) rotate(0) scale(1)}50%{transform:translateX(-50%) rotate(180deg) scale(1.15)}100%{transform:translateX(-50%) rotate(360deg) scale(1)}}
   .tier{position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:solid transparent;border-right:solid transparent;border-bottom:solid var(--green)}
-  .t1{top:38px;border-left-width:70px;border-right-width:70px;border-bottom-width:90px}
-  .t2{top:90px;border-left-width:100px;border-right-width:100px;border-bottom-width:110px;border-bottom-color:#18763f}
-  .t3{top:150px;border-left-width:130px;border-right-width:130px;border-bottom-width:130px;border-bottom-color:#146a37}
-  .trunk{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:44px;height:52px;background:#7a4a24;border-radius:4px}
-  .orn{position:absolute;width:16px;height:16px;border-radius:50%;animation:twinkle 1.6s ease-in-out infinite alternate;z-index:2}
-  @keyframes twinkle{from{filter:brightness(.7)}to{filter:brightness(1.4);box-shadow:0 0 12px currentColor}}
-  .gift{position:absolute;bottom:0;width:48px;height:40px;border-radius:4px}
-  .gift::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%);background:var(--gold)}
-  .gift::after{content:"";position:absolute;top:50%;left:0;right:0;height:8px;transform:translateY(-50%);background:var(--gold)}
+  .t1{top:66px;border-left-width:124px;border-right-width:124px;border-bottom-width:160px}
+  .t2{top:160px;border-left-width:176px;border-right-width:176px;border-bottom-width:194px;border-bottom-color:#18763f}
+  .t3{top:266px;border-left-width:230px;border-right-width:230px;border-bottom-width:230px;border-bottom-color:#146a37}
+  .trunk{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:78px;height:92px;background:#7a4a24;border-radius:6px}
+  .orn{position:absolute;width:28px;height:28px;border-radius:50%;animation:twinkle 1.6s ease-in-out infinite alternate;z-index:2}
+  @keyframes twinkle{from{filter:brightness(.7)}to{filter:brightness(1.4);box-shadow:0 0 18px currentColor}}
+  .gift{position:absolute;bottom:0;width:86px;height:72px;border-radius:6px}
+  .gift::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:14px;transform:translateX(-50%);background:var(--gold)}
+  .gift::after{content:"";position:absolute;top:50%;left:0;right:0;height:14px;transform:translateY(-50%);background:var(--gold)}
 
-  h2.xmas{font-size:clamp(2.2rem,6.5vw,4.6rem);font-weight:900;line-height:1.05}
-  h2.xmas .hl{color:var(--red);text-shadow:0 0 22px rgba(230,57,70,.6)}
-  .date-badge{display:inline-flex;align-items:center;gap:14px;margin:20px 0 8px;background:linear-gradient(135deg,var(--red),#b5172b);padding:14px 22px;border-radius:18px;box-shadow:0 10px 30px rgba(230,57,70,.35);animation:wiggle 3s ease-in-out infinite}
-  @keyframes wiggle{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-3deg)}96%{transform:rotate(3deg)}}
-  .date-badge .day{font-size:2.6rem;font-weight:900;line-height:1}
-  .date-badge .meta{text-align:left;font-weight:700;line-height:1.25}
-  .date-badge .meta small{display:block;font-weight:600;opacity:.85}
-  .countdown{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0;justify-content:center}
-  @media(min-width:860px){.countdown{justify-content:flex-start}}
-  .unit{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:14px 10px;min-width:86px;text-align:center}
-  .unit b{display:block;font-size:2.2rem;font-weight:900;font-variant-numeric:tabular-nums}
-  .unit span{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;opacity:.8}
+  .xmas-text{text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+  h2.xmas{font-size:130px;font-weight:900;line-height:1.02}
+  .hl{color:var(--red);text-shadow:0 0 36px rgba(230,57,70,.7)}
+  .hl-gold{color:var(--gold);text-shadow:0 0 36px rgba(244,196,48,.6)}
+  .date-badge{display:inline-flex;align-items:center;gap:28px;margin-top:40px;background:linear-gradient(135deg,var(--red),#b5172b);padding:26px 44px;border-radius:32px;box-shadow:0 18px 50px rgba(230,57,70,.4)}
+  .slide.active .date-badge.in{animation:rise-in .9s cubic-bezier(.2,1.3,.4,1) forwards,wiggle 3s ease-in-out 1.5s infinite}
+  @keyframes wiggle{0%,85%,100%{transform:rotate(0)}90%{transform:rotate(-3deg)}95%{transform:rotate(3deg)}}
+  .date-badge .day{font-size:130px;font-weight:900;line-height:1}
+  .date-badge .meta{text-align:left;font-weight:800;font-size:54px;line-height:1.15}
+  .date-badge .meta small{display:block;font-weight:600;font-size:36px;opacity:.85}
+
+  .countdown{display:flex;gap:34px;margin:50px 0 40px}
+  .unit{background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.2);border-radius:30px;padding:30px 20px;width:230px;text-align:center}
+  .unit b{display:block;font-size:120px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .unit span{font-size:26px;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
   .unit.tick b{animation:tick .4s ease}
-  @keyframes tick{0%{transform:scale(1.25);color:var(--gold)}100%{transform:scale(1)}}
-  .xmas p.sub{margin-left:0}
-  .perks{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;justify-content:center}
-  @media(min-width:860px){.perks{justify-content:flex-start}}
-  .perk{background:rgba(255,255,255,.1);padding:10px 14px;border-radius:12px;font-weight:700;font-size:.95rem}
-  .party-msg{font-size:1.4rem;font-weight:900;color:var(--gold)}
+  @keyframes tick{0%{transform:scale(1.2);color:var(--gold)}100%{transform:scale(1)}}
+  .party-msg{font-size:90px;font-weight:900;color:var(--gold);margin:50px 0}
+  .perks{display:flex;gap:24px;justify-content:center}
+  .perk{background:rgba(255,255,255,.12);padding:20px 30px;border-radius:22px;font-weight:800;font-size:38px}
 
-  footer{background:#050d1c;color:rgba(255,255,255,.7);text-align:center;padding:26px 16px 34px;font-size:.9rem;position:relative;z-index:2}
-  footer button{margin-top:10px}
-  .btn{font:inherit;font-weight:800;border:none;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--yellow);color:#3a1d00;box-shadow:0 6px 0 #c99b00;transition:transform .1s}
-  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c99b00}
-  .btn.red{background:#fff;color:var(--red);box-shadow:0 6px 0 #c9cbd6}
-  .reveal{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease}
-  .reveal.in{opacity:1;transform:none}
+  /* finale */
+  .finale-bg{background:linear-gradient(135deg,#7b2ff7 0%,#b5172b 50%,#1f8a4c 100%);background-size:300% 300%;animation:bgshift 10s ease infinite}
+  .finale h2{font-size:120px;font-weight:900;line-height:1.08}
+  .emoji-row{font-size:120px;letter-spacing:30px;margin:30px 0}
+  .emoji-row span{display:inline-block;animation:bounce 1.4s ease-in-out infinite}
 
-  @media (prefers-reduced-motion: reduce){
-    *,*::before,*::after{animation:none!important;transition:none!important}
-    .reveal{opacity:1;transform:none}
-  }
+  /* progress bar & dots */
+  .progress{position:absolute;left:0;bottom:0;height:10px;background:linear-gradient(90deg,var(--yellow),var(--pink));z-index:60;width:0}
+  .progress.run{animation:prog linear forwards}
+  @keyframes prog{from{width:0}to{width:100%}}
+  .dots{position:absolute;bottom:34px;right:50px;display:flex;gap:16px;z-index:60}
+  .dot{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.35);transition:all .4s}
+  .dot.on{background:#fff;width:46px;border-radius:9px}
 </style>
 </head>
 <body>
-<canvas id="fx" aria-hidden="true"></canvas>
+<div id="stage">
+  <canvas id="fx" width="1920" height="1080" aria-hidden="true"></canvas>
 
-<nav aria-label="Sections">
-  <a href="#birthday">🎂 Birthday</a>
-  <a href="#christmas">🎄 Christmas Party</a>
-</nav>
+  <!-- 1. Happy Birthday -->
+  <section class="slide bday-bg" data-fx="confetti">
+    <div class="balloons" aria-hidden="true"></div>
+    <div class="content">
+      <div class="kicker in d1">🎉 It's a celebration 🎉</div>
+      <h1 class="bday in d2" aria-label="Happy Birthday">
+        <span>H</span><span style="animation-delay:.08s">a</span><span style="animation-delay:.16s">p</span><span style="animation-delay:.24s">p</span><span style="animation-delay:.32s">y</span>&nbsp;<span style="animation-delay:.4s">B</span><span style="animation-delay:.48s">i</span><span style="animation-delay:.56s">r</span><span style="animation-delay:.64s">t</span><span style="animation-delay:.72s">h</span><span style="animation-delay:.8s">d</span><span style="animation-delay:.88s">a</span><span style="animation-delay:.96s">y</span>
+      </h1>
+      <div class="name in d3">Abby!</div>
+    </div>
+  </section>
 
-<!-- ================= BIRTHDAY ================= -->
-<section id="birthday">
-  <div id="balloons" aria-hidden="true"></div>
-  <div class="bday-content">
-    <div class="kicker">🎉 It's a celebration 🎉</div>
-    <h1 class="bday" aria-label="Happy Birthday, Abby!">
-      <span style="animation-delay:0s">H</span><span style="animation-delay:.08s">a</span><span style="animation-delay:.16s">p</span><span style="animation-delay:.24s">p</span><span style="animation-delay:.32s">y</span>
-      &nbsp;<span style="animation-delay:.4s">B</span><span style="animation-delay:.48s">i</span><span style="animation-delay:.56s">r</span><span style="animation-delay:.64s">t</span><span style="animation-delay:.72s">h</span><span style="animation-delay:.8s">d</span><span style="animation-delay:.88s">a</span><span style="animation-delay:.96s">y</span>
-      <span class="name">Abby!</span>
-    </h1>
-    <p class="sub">Today the whole team is celebrating <strong>you</strong>! Thank you for the energy, kindness and smiles you bring every single day. 💖</p>
+  <!-- 2. Message -->
+  <section class="slide bday-bg2" data-fx="confetti">
+    <div class="balloons" aria-hidden="true"></div>
+    <div class="content">
+      <div class="kicker in d1">💖 From all of us 💖</div>
+      <p class="sub in d2" style="font-size:72px;font-weight:800;line-height:1.25">Today the whole team is celebrating <span style="color:var(--yellow)">you</span>, Abby!</p>
+      <p class="sub in d3" style="margin-top:40px">Thank you for the energy, kindness and smiles you bring every single day.</p>
+    </div>
+  </section>
 
-    <button class="cake-wrap" id="cakeBtn" aria-label="Blow out the candles">
-      <div class="cake" id="cake">
-        <div class="plate"></div>
-        <div class="layer l1"></div>
-        <div class="layer l2"></div>
-        <div class="drip"></div>
+  <!-- 3. Cake & wishes -->
+  <section class="slide bday-bg" data-fx="cake">
+    <div class="balloons" aria-hidden="true"></div>
+    <div class="content cake-row">
+      <div class="cake in d1" id="cake" aria-hidden="true">
+        <div class="plate"></div><div class="layer l1"></div><div class="layer l2"></div><div class="drip"></div>
         <div class="candles">
           <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
           <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
           <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
         </div>
       </div>
-    </button>
-    <div class="hint" id="hint">👆 Tap the cake to blow out the candles &amp; make a wish!</div>
-
-    <div class="wishes">
-      <div class="wish">🎁 More cake</div>
-      <div class="wish">🌟 Big dreams</div>
-      <div class="wish">😂 Endless laughs</div>
-      <div class="wish">🥳 Best year yet</div>
-    </div>
-  </div>
-  <a class="scroll-cue" href="#christmas">There's more fun ahead! <b>⌄</b></a>
-</section>
-
-<!-- ================= CHRISTMAS ================= -->
-<section id="christmas">
-  <div class="lights" id="lights" aria-hidden="true"></div>
-  <div class="xmas-content">
-    <div class="tree reveal" aria-hidden="true" id="tree">
-      <div class="star">★</div>
-      <div class="tier t1"></div>
-      <div class="tier t2"></div>
-      <div class="tier t3"></div>
-      <div class="trunk"></div>
-      <div class="gift" style="left:6px;background:var(--red)"></div>
-      <div class="gift" style="right:4px;background:#3fa7ff;width:56px;height:46px"></div>
-    </div>
-
-    <div class="xmas reveal">
-      <div class="kicker" style="display:inline-block">🎅 You're invited 🎅</div>
-      <h2 class="xmas">The <span class="hl">Christmas Party</span> is coming!</h2>
-
-      <div class="date-badge">
-        <div class="day">20</div>
-        <div class="meta">December<small>Sunday · 2026</small></div>
+      <div class="wish-col">
+        <h2 class="in d1">Make a wish! 🌟</h2>
+        <div class="wish in d2">🎁 More cake</div>
+        <div class="wish in d3">🌈 Big dreams</div>
+        <div class="wish in d4">😂 Endless laughs</div>
+        <div class="wish in d5">🥳 Best year yet</div>
       </div>
+    </div>
+  </section>
 
-      <p class="sub">Grab your ugliest sweater, warm up your singing voice and get ready for an evening of food, games, gifts and holiday cheer with the whole team! 🎄✨</p>
-
-      <div class="countdown" id="countdown" aria-live="polite">
-        <div class="unit"><b id="d">--</b><span>Days</span></div>
-        <div class="unit"><b id="h">--</b><span>Hours</span></div>
-        <div class="unit"><b id="m">--</b><span>Minutes</span></div>
-        <div class="unit"><b id="s">--</b><span>Seconds</span></div>
+  <!-- 4. Christmas party announcement -->
+  <section class="slide xmas-bg" data-fx="snow">
+    <div class="lights" aria-hidden="true"></div>
+    <div class="snowbank"></div>
+    <div class="xmas-row">
+      <div class="tree in d1" aria-hidden="true">
+        <div class="star">★</div><div class="tier t1"></div><div class="tier t2"></div><div class="tier t3"></div><div class="trunk"></div>
+        <div class="gift" style="left:10px;background:var(--red)"></div>
+        <div class="gift" style="right:6px;background:#3fa7ff;width:100px;height:84px"></div>
       </div>
+      <div class="xmas-text">
+        <div class="kicker in d1">🎅 You're invited 🎅</div>
+        <h2 class="xmas in d2">The <span class="hl">Christmas<br>Party</span> is coming!</h2>
+        <div class="date-badge in d3">
+          <div class="day">20</div>
+          <div class="meta">December<small>Sunday · 2026</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      <div class="perks">
+  <!-- 5. Countdown & highlights -->
+  <section class="slide xmas-bg2" data-fx="snow">
+    <div class="lights" aria-hidden="true"></div>
+    <div class="snowbank"></div>
+    <div class="content">
+      <h2 class="xmas in d1" style="font-size:100px;text-align:center"><span class="hl-gold">Countdown</span> to the party 🎄</h2>
+      <div class="countdown in d2" id="countdown">
+        <div class="unit"><b id="cd-d">--</b><span>Days</span></div>
+        <div class="unit"><b id="cd-h">--</b><span>Hours</span></div>
+        <div class="unit"><b id="cd-m">--</b><span>Minutes</span></div>
+        <div class="unit"><b id="cd-s">--</b><span>Seconds</span></div>
+      </div>
+      <div class="party-msg" id="partyMsg" style="display:none"></div>
+      <div class="perks in d3">
         <div class="perk">🍽️ Food &amp; treats</div>
         <div class="perk">🎁 Gift exchange</div>
         <div class="perk">🎶 Music &amp; games</div>
-        <div class="perk">📸 Photo booth fun</div>
+        <div class="perk">📸 Photo booth</div>
       </div>
-      <p class="sub" style="margin-top:18px;font-size:1rem;opacity:.8">Watch for more details from HR. See you there!</p>
-      <div style="margin-top:14px"><button class="btn red" id="jingle">❄️ Let it snow!</button></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<footer>
-  With love from HR &amp; the whole team 💝 · Happy Birthday, Abby &amp; Merry Christmas!
-  <div><button class="btn" id="party">🎊 Confetti, please!</button></div>
-</footer>
+  <!-- 6. Finale -->
+  <section class="slide finale-bg finale" data-fx="both">
+    <div class="content">
+      <div class="emoji-row in d1"><span>🎂</span><span style="animation-delay:.2s">🎁</span><span style="animation-delay:.4s">🎄</span><span style="animation-delay:.6s">🎉</span></div>
+      <h2 class="in d2">Happy Birthday, Abby!<br><span class="hl-gold">Merry Christmas, team!</span></h2>
+      <p class="sub in d3" style="margin-top:40px">With love from HR &amp; the whole team 💝 · See you on December 20!</p>
+    </div>
+  </section>
+
+  <div class="dots" id="dots"></div>
+  <div class="progress" id="progress"></div>
+</div>
 
 <script>
 (() => {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SLIDE_MS = 5000;
+  const stage = document.getElementById('stage');
+
+  /* ---------- Scale 1920x1080 stage to fit the screen ---------- */
+  function fit(){
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  }
+  fit(); addEventListener('resize', fit);
 
   /* ---------- Balloons ---------- */
   const colors = ['#ff4f9a','#ffd23f','#2ec4b6','#7b2ff7','#ff9f1c','#3fa7ff','#ffffff'];
-  const bWrap = document.getElementById('balloons');
-  if (!reduce) {
-    for (let i = 0; i < 14; i++) {
-      const b = document.createElement('div');
-      b.className = 'balloon';
-      const c = colors[i % colors.length];
-      b.style.background = c;
-      b.style.borderBottomColor = c;
+  document.querySelectorAll('.balloons').forEach(wrap => {
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement('div'); b.className = 'balloon';
+      b.style.background = colors[i % colors.length];
       b.style.left = (Math.random() * 96) + '%';
-      const s = 0.6 + Math.random() * 0.7;
-      b.style.width = 70 * s + 'px'; b.style.height = 88 * s + 'px';
-      b.style.animationDuration = (10 + Math.random() * 10) + 's';
-      b.style.animationDelay = (-Math.random() * 18) + 's';
+      const s = 0.7 + Math.random() * 0.8;
+      b.style.width = 120 * s + 'px'; b.style.height = 150 * s + 'px';
+      b.style.animationDuration = (9 + Math.random() * 8) + 's';
+      b.style.animationDelay = (-Math.random() * 16) + 's';
       b.innerHTML = '<i></i>';
-      bWrap.appendChild(b);
+      wrap.appendChild(b);
     }
-  }
+  });
 
-  /* ---------- Christmas lights & ornaments ---------- */
-  const lights = document.getElementById('lights');
-  const n = Math.max(10, Math.floor(window.innerWidth / 60));
-  for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.className = 'bulb'; lights.appendChild(d); }
-  const tree = document.getElementById('tree');
-  const ornSpots = [[48,100],[56,120],[40,170],[60,160],[30,230],[50,220],[70,240],[45,265],[24,275],[78,280]];
+  /* ---------- Lights & ornaments ---------- */
+  document.querySelectorAll('.lights').forEach(l => { for (let i = 0; i < 28; i++) { const d = document.createElement('div'); d.className = 'bulb'; l.appendChild(d); } });
+  const tree = document.querySelector('.tree');
   const ornColors = ['#e63946','#f4c430','#3fa7ff','#ff4f9a','#ffffff'];
-  ornSpots.forEach(([x,y],i) => {
+  [[48,180],[56,215],[38,300],[62,285],[28,410],[50,395],[72,420],[44,470],[22,485],[80,490]].forEach(([x,y],i) => {
     const o = document.createElement('div'); o.className = 'orn';
-    o.style.left = `calc(${x}% - 8px)`; o.style.top = y + 'px';
-    const c = ornColors[i % ornColors.length]; o.style.background = c; o.style.color = c;
+    o.style.left = `calc(${x}% - 14px)`; o.style.top = y + 'px';
+    o.style.background = o.style.color = ornColors[i % ornColors.length];
     o.style.animationDelay = (i * 0.2) + 's';
     tree.appendChild(o);
   });
 
-  /* ---------- Particle FX (confetti + snow) ---------- */
+  /* ---------- Particles (confetti + snow) ---------- */
   const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
-  let W, H, dpr;
-  function size(){ dpr = Math.min(window.devicePixelRatio || 1, 2); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; cv.style.width = innerWidth+'px'; cv.style.height = innerHeight+'px'; }
-  size(); addEventListener('resize', size);
-
+  const W = 1920, H = 1080;
   const confetti = [], snow = [];
   const cColors = ['#ff4f9a','#ffd23f','#2ec4b6','#7b2ff7','#ff9f1c','#3fa7ff','#3ddc84'];
-  function burst(x, y, count = 160){
-    if (reduce) return;
-    for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2, sp = (4 + Math.random() * 10) * dpr;
-      confetti.push({ x: x*dpr, y: y*dpr, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 6*dpr,
-        w: (6+Math.random()*6)*dpr, h: (8+Math.random()*10)*dpr, r: Math.random()*6, vr: (Math.random()-.5)*.4,
-        c: cColors[i % cColors.length], life: 0 });
+  let mode = 'confetti';
+  function burst(x, y, count = 180){
+    for (let i = 0; i < count && confetti.length < 900; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 6 + Math.random() * 16;
+      confetti.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 10, w: 10+Math.random()*10, h: 14+Math.random()*16, r: Math.random()*6, vr: (Math.random()-.5)*.4, c: cColors[i % cColors.length], life: 0 });
     }
   }
-  function rain(count = 120){
-    if (reduce) return;
-    for (let i = 0; i < count; i++) confetti.push({ x: Math.random()*W, y: -Math.random()*H*.5, vx:(Math.random()-.5)*2*dpr, vy:(2+Math.random()*3)*dpr,
-      w:(6+Math.random()*6)*dpr, h:(8+Math.random()*10)*dpr, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:cColors[i%cColors.length], life:0 });
+  function rain(count = 6){
+    for (let i = 0; i < count && confetti.length < 900; i++) confetti.push({ x: Math.random()*W, y: -30, vx:(Math.random()-.5)*3, vy:3+Math.random()*4, w:10+Math.random()*10, h:14+Math.random()*16, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:cColors[(Math.random()*7)|0], life:0 });
   }
-  let snowBoost = 0;
-  function inXmas(){ const r = document.getElementById('christmas').getBoundingClientRect(); return r.top < innerHeight*.6 && r.bottom > 0; }
-
+  let frameN = 0;
   function frame(){
+    frameN++;
     ctx.clearRect(0,0,W,H);
-    // confetti
+    if ((mode === 'confetti' || mode === 'cake' || mode === 'both') && frameN % 3 === 0) rain(mode === 'both' ? 2 : 3);
     for (let i = confetti.length - 1; i >= 0; i--) {
       const p = confetti[i];
-      p.vy += 0.25*dpr; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+      p.vy += 0.35; p.vx *= 0.985; p.vy = Math.min(p.vy * 0.985, 9); p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+      const k = Math.abs(Math.cos(p.life * .1));
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
-      ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h/2 * Math.abs(Math.cos(p.life*.1)), p.w, p.h * Math.abs(Math.cos(p.life*.1)) + 1);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h*k/2, p.w, p.h*k + 1);
       ctx.restore();
-      if (p.y > H + 40) confetti.splice(i, 1);
+      if (p.y > H + 60) confetti.splice(i, 1);
     }
-    // snow
-    const want = inXmas() ? (snowBoost > 0 ? 400 : 150) : 0;
-    if (snowBoost > 0) snowBoost--;
-    while (snow.length < want) snow.push({ x: Math.random()*W, y: -10 - Math.random()*H*.3, r:(1.5+Math.random()*3.5)*dpr, vy:(0.6+Math.random()*1.6)*dpr, ph: Math.random()*6.28 });
+    const want = (mode === 'snow') ? 260 : (mode === 'both' ? 120 : 0);
+    while (snow.length < want) snow.push({ x: Math.random()*W, y: -20 - Math.random()*H*.6, r: 2.5+Math.random()*6, vy: 1+Math.random()*2.4, ph: Math.random()*6.28 });
     ctx.fillStyle = 'rgba(255,255,255,.9)';
     for (let i = snow.length - 1; i >= 0; i--) {
-      const f = snow[i]; f.ph += .02; f.y += f.vy; f.x += Math.sin(f.ph) * .6 * dpr;
+      const f = snow[i]; f.ph += .02; f.y += f.vy; f.x += Math.sin(f.ph);
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
-      if (f.y > H + 10) { if (snow.length > want) snow.splice(i,1); else { f.y = -10; f.x = Math.random()*W; } }
+      if (f.y > H + 20) { if (snow.length > want) snow.splice(i, 1); else { f.y = -20; f.x = Math.random()*W; } }
     }
     requestAnimationFrame(frame);
   }
-  if (!reduce) requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
 
-  // welcome confetti
-  setTimeout(() => { burst(innerWidth*.25, innerHeight*.4); burst(innerWidth*.75, innerHeight*.4); }, 500);
+  /* ---------- Slideshow ---------- */
+  const slides = [...document.querySelectorAll('.slide')];
+  const dotsEl = document.getElementById('dots');
+  slides.forEach(() => { const d = document.createElement('div'); d.className = 'dot'; dotsEl.appendChild(d); });
+  const dots = [...dotsEl.children];
+  const prog = document.getElementById('progress');
+  const cake = document.getElementById('cake');
+  let cur = -1, cakeTimer;
 
-  /* ---------- Cake ---------- */
-  const cake = document.getElementById('cake'), hint = document.getElementById('hint');
-  document.getElementById('cakeBtn').addEventListener('click', (e) => {
-    if (!cake.classList.contains('blown')) {
-      cake.classList.add('blown');
-      hint.textContent = '🎉 Wish made! Happy Birthday, Abby! 🎉';
-      const r = cake.getBoundingClientRect();
-      burst(r.left + r.width/2, r.top, 240); rain(160);
-      setTimeout(() => { cake.classList.remove('blown'); hint.textContent = '🕯️ Candles relit. Tap again for more confetti!'; }, 4000);
-    } else {
-      const r = cake.getBoundingClientRect(); burst(r.left + r.width/2, r.top, 160);
-    }
-  });
-  document.getElementById('party').addEventListener('click', (e) => { burst(e.clientX, e.clientY, 220); rain(120); });
-  document.getElementById('jingle').addEventListener('click', (e) => { snowBoost = 360; burst(e.clientX, e.clientY, 120); });
+  function show(i){
+    const prev = slides[cur];
+    if (prev) { prev.classList.remove('active'); prev.classList.add('leaving'); setTimeout(() => prev.classList.remove('leaving'), 1200); }
+    cur = i;
+    const s = slides[cur];
+    void s.offsetWidth; // restart entry animations
+    s.classList.add('active');
+    dots.forEach((d, k) => d.classList.toggle('on', k === cur));
+    prog.classList.remove('run'); void prog.offsetWidth;
+    prog.style.animationDuration = SLIDE_MS + 'ms'; prog.classList.add('run');
 
-  /* ---------- Countdown to Dec 20 ---------- */
-  const target = new Date(2026, 11, 20, 0, 0, 0);
-  const ids = ['d','h','m','s'].map(id => document.getElementById(id));
+    mode = s.dataset.fx === 'cake' ? 'cake' : s.dataset.fx;
+    clearTimeout(cakeTimer); cake.classList.remove('blown');
+    if (mode === 'confetti' || mode === 'both') { burst(480, 540); burst(1440, 540); }
+    if (mode === 'cake') cakeTimer = setTimeout(() => { cake.classList.add('blown'); burst(620, 380, 260); }, 2200);
+  }
+  show(0);
+  setInterval(() => show((cur + 1) % slides.length), SLIDE_MS);
+
+  /* ---------- Countdown to Dec 20, 2026 ---------- */
+  const target = new Date(2026, 11, 20, 0, 0, 0), dayAfter = new Date(2026, 11, 21);
+  const ids = ['cd-d','cd-h','cd-m','cd-s'].map(id => document.getElementById(id));
+  const cd = document.getElementById('countdown'), msg = document.getElementById('partyMsg');
   let last = [];
-  function pad(v){ return String(v).padStart(2,'0'); }
   function tickCd(){
-    let diff = target - new Date();
-    const cd = document.getElementById('countdown');
+    const now = new Date(), diff = target - now;
     if (diff <= 0) {
-      const end = new Date(2026, 11, 21);
-      cd.innerHTML = new Date() < end
-        ? '<div class="party-msg">🎉 It\'s party day! Merry Christmas, team! 🎄</div>'
-        : '<div class="party-msg">🎄 Thanks for celebrating with us! Merry Christmas! 🎄</div>';
+      cd.style.display = 'none'; msg.style.display = 'block';
+      msg.textContent = now < dayAfter ? "🎉 It's party day! 🎉" : '🎄 Thanks for celebrating with us! 🎄';
       return;
     }
     const vals = [Math.floor(diff/864e5), Math.floor(diff/36e5)%24, Math.floor(diff/6e4)%60, Math.floor(diff/1e3)%60];
-    vals.forEach((v,i) => {
-      const t = i === 0 ? String(v) : pad(v);
+    vals.forEach((v, i) => {
+      const t = i === 0 ? String(v) : String(v).padStart(2, '0');
       if (last[i] !== t) { ids[i].textContent = t; const u = ids[i].parentElement; u.classList.remove('tick'); void u.offsetWidth; u.classList.add('tick'); }
       last[i] = t;
     });
-    setTimeout(tickCd, 1000);
   }
-  tickCd();
+  tickCd(); setInterval(tickCd, 1000);
 
-  /* ---------- Scroll reveal ---------- */
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); } }), { threshold: .2 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  /* Reload once a day so a screen left running stays fresh */
+  setTimeout(() => location.reload(), 24 * 60 * 60 * 1000);
 })();
 </script>
 </body>
