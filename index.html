@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Happy Birthday Abby & Christmas Party!</title>
+<title>December Celebrants & Christmas!</title>
 <style>
   :root{--pink:#ff4f9a;--yellow:#ffd23f;--teal:#2ec4b6;--purple:#7b2ff7;--red:#e63946;--green:#1f8a4c;--gold:#f4c430}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -35,6 +35,7 @@
   .name{display:block;font-size:240px;line-height:1.05;font-weight:900;background:linear-gradient(90deg,var(--yellow),#fff,var(--yellow));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite;filter:drop-shadow(0 10px 0 rgba(0,0,0,.18))}
   @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
   @keyframes shine{to{background-position:200% center}}
+  .bday-date{margin-top:34px;font-size:56px;font-weight:900;background:rgba(0,0,0,.18);padding:16px 44px;border-radius:999px}
   .sub{font-size:44px;max-width:1400px;line-height:1.4;opacity:.95}
 
   /* balloons */
@@ -133,29 +134,22 @@
 <div id="stage">
   <canvas id="fx" width="1920" height="1080" aria-hidden="true"></canvas>
 
-  <!-- 1. Happy Birthday -->
-  <section class="slide bday-bg" data-fx="confetti">
-    <div class="balloons" aria-hidden="true"></div>
-    <div class="content">
-      <div class="kicker in d1">🎉 It's a celebration 🎉</div>
-      <h1 class="bday in d2" aria-label="Happy Birthday">
-        <span>H</span><span style="animation-delay:.08s">a</span><span style="animation-delay:.16s">p</span><span style="animation-delay:.24s">p</span><span style="animation-delay:.32s">y</span>&nbsp;<span style="animation-delay:.4s">B</span><span style="animation-delay:.48s">i</span><span style="animation-delay:.56s">r</span><span style="animation-delay:.64s">t</span><span style="animation-delay:.72s">h</span><span style="animation-delay:.8s">d</span><span style="animation-delay:.88s">a</span><span style="animation-delay:.96s">y</span>
-      </h1>
-      <div class="name in d3">Abby!</div>
-    </div>
-  </section>
+  <!-- Birthday slides are generated from CELEBRANTS (see script) and inserted here -->
+  <template id="bdayTpl">
+    <section class="slide" data-fx="confetti">
+      <div class="balloons" aria-hidden="true"></div>
+      <div class="content">
+        <div class="kicker in d1">🎉 December Celebrant 🎉</div>
+        <h1 class="bday in d2" aria-label="Happy Birthday">
+          <span>H</span><span style="animation-delay:.08s">a</span><span style="animation-delay:.16s">p</span><span style="animation-delay:.24s">p</span><span style="animation-delay:.32s">y</span>&nbsp;<span style="animation-delay:.4s">B</span><span style="animation-delay:.48s">i</span><span style="animation-delay:.56s">r</span><span style="animation-delay:.64s">t</span><span style="animation-delay:.72s">h</span><span style="animation-delay:.8s">d</span><span style="animation-delay:.88s">a</span><span style="animation-delay:.96s">y</span>
+        </h1>
+        <div class="name in d3"></div>
+        <div class="bday-date in d4"></div>
+      </div>
+    </section>
+  </template>
 
-  <!-- 2. Message -->
-  <section class="slide bday-bg2" data-fx="confetti">
-    <div class="balloons" aria-hidden="true"></div>
-    <div class="content">
-      <div class="kicker in d1">💖 From all of us 💖</div>
-      <p class="sub in d2" style="font-size:72px;font-weight:800;line-height:1.25">Today the whole team is celebrating <span style="color:var(--yellow)">you</span>, Abby!</p>
-      <p class="sub in d3" style="margin-top:40px">Thank you for the energy, kindness and smiles you bring every single day.</p>
-    </div>
-  </section>
-
-  <!-- 3. Cake & wishes -->
+  <!-- Cake & wishes -->
   <section class="slide bday-bg" data-fx="cake">
     <div class="balloons" aria-hidden="true"></div>
     <div class="content cake-row">
@@ -168,7 +162,7 @@
         </div>
       </div>
       <div class="wish-col">
-        <h2 class="in d1">Make a wish! 🌟</h2>
+        <h2 class="in d1">Make a wish,<br>celebrants! 🌟</h2>
         <div class="wish in d2">🎁 More cake</div>
         <div class="wish in d3">🌈 Big dreams</div>
         <div class="wish in d4">😂 Endless laughs</div>
@@ -203,7 +197,7 @@
     <div class="lights" aria-hidden="true"></div>
     <div class="snowbank"></div>
     <div class="content">
-      <h2 class="xmas in d1" style="font-size:100px;text-align:center"><span class="hl-gold">Countdown</span> to the party 🎄</h2>
+      <h2 class="xmas in d1" style="font-size:100px;text-align:center"><span class="hl-gold">Countdown</span> to Christmas Day 🎄</h2>
       <div class="countdown in d2" id="countdown">
         <div class="unit"><b id="cd-d">--</b><span>Days</span></div>
         <div class="unit"><b id="cd-h">--</b><span>Hours</span></div>
@@ -212,10 +206,8 @@
       </div>
       <div class="party-msg" id="partyMsg" style="display:none"></div>
       <div class="perks in d3">
-        <div class="perk">🍽️ Food &amp; treats</div>
-        <div class="perk">🎁 Gift exchange</div>
-        <div class="perk">🎶 Music &amp; games</div>
-        <div class="perk">📸 Photo booth</div>
+        <div class="perk">🎄 Friday, December 25</div>
+        <div class="perk">🎅 Christmas Party: Sunday, December 20</div>
       </div>
     </div>
   </section>
@@ -224,7 +216,7 @@
   <section class="slide finale-bg finale" data-fx="both">
     <div class="content">
       <div class="emoji-row in d1"><span>🎂</span><span style="animation-delay:.2s">🎁</span><span style="animation-delay:.4s">🎄</span><span style="animation-delay:.6s">🎉</span></div>
-      <h2 class="in d2">Happy Birthday, Abby!<br><span class="hl-gold">Merry Christmas, team!</span></h2>
+      <h2 class="in d2">Happy Birthday, December celebrants!<br><span class="hl-gold">Merry Christmas, team!</span></h2>
       <p class="sub in d3" style="margin-top:40px">With love from HR &amp; the whole team 💝 · See you on December 20!</p>
     </div>
   </section>
@@ -237,6 +229,24 @@
 (() => {
   const SLIDE_MS = 5000;
   const stage = document.getElementById('stage');
+
+  /* ---------- December celebrants (from the HR master list; name + month/day only) ----------
+     To add someone: { name: 'First Last', date: 'December 31' } */
+  const CELEBRANTS = [
+    { name: 'Dionilo Mansujer', date: 'December 14' },
+  ];
+  const tpl = document.getElementById('bdayTpl');
+  const bgs = ['bday-bg', 'bday-bg2'];
+  CELEBRANTS.forEach((p, i) => {
+    const s = tpl.content.firstElementChild.cloneNode(true);
+    s.classList.add(bgs[i % 2]);
+    const nm = s.querySelector('.name');
+    nm.textContent = p.name + '!';
+    nm.style.fontSize = Math.min(240, Math.floor(3000 / (p.name.length + 1))) + 'px';
+    s.querySelector('.bday-date').textContent = '🎂 ' + p.date;
+    s.querySelector('.bday').setAttribute('aria-label', 'Happy Birthday, ' + p.name);
+    tpl.before(s);
+  });
 
   /* ---------- Scale 1920x1080 stage to fit the screen ---------- */
   function fit(){
@@ -279,20 +289,21 @@
   const confetti = [], snow = [];
   const cColors = ['#ff4f9a','#ffd23f','#2ec4b6','#7b2ff7','#ff9f1c','#3fa7ff','#3ddc84'];
   let mode = 'confetti';
-  function burst(x, y, count = 180){
-    for (let i = 0; i < count && confetti.length < 900; i++) {
+  const MAX_CONFETTI = 220;
+  function burst(x, y, count = 60){
+    for (let i = 0; i < count && confetti.length < MAX_CONFETTI; i++) {
       const a = Math.random() * Math.PI * 2, sp = 6 + Math.random() * 16;
       confetti.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 10, w: 10+Math.random()*10, h: 14+Math.random()*16, r: Math.random()*6, vr: (Math.random()-.5)*.4, c: cColors[i % cColors.length], life: 0 });
     }
   }
-  function rain(count = 6){
-    for (let i = 0; i < count && confetti.length < 900; i++) confetti.push({ x: Math.random()*W, y: -30, vx:(Math.random()-.5)*3, vy:3+Math.random()*4, w:10+Math.random()*10, h:14+Math.random()*16, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:cColors[(Math.random()*7)|0], life:0 });
+  function rain(count = 1){
+    for (let i = 0; i < count && confetti.length < MAX_CONFETTI; i++) confetti.push({ x: Math.random()*W, y: -30, vx:(Math.random()-.5)*3, vy:3+Math.random()*4, w:10+Math.random()*10, h:14+Math.random()*16, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:cColors[(Math.random()*7)|0], life:0 });
   }
   let frameN = 0;
   function frame(){
     frameN++;
     ctx.clearRect(0,0,W,H);
-    if ((mode === 'confetti' || mode === 'cake' || mode === 'both') && frameN % 3 === 0) rain(mode === 'both' ? 2 : 3);
+    if ((mode === 'confetti' || mode === 'cake' || mode === 'both') && frameN % (mode === 'both' ? 16 : 10) === 0) rain(1);
     for (let i = confetti.length - 1; i >= 0; i--) {
       const p = confetti[i];
       p.vy += 0.35; p.vx *= 0.985; p.vy = Math.min(p.vy * 0.985, 9); p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
@@ -336,14 +347,14 @@
 
     mode = s.dataset.fx === 'cake' ? 'cake' : s.dataset.fx;
     clearTimeout(cakeTimer); cake.classList.remove('blown');
-    if (mode === 'confetti' || mode === 'both') { burst(480, 540); burst(1440, 540); }
-    if (mode === 'cake') cakeTimer = setTimeout(() => { cake.classList.add('blown'); burst(620, 380, 260); }, 2200);
+    if (mode === 'confetti') { burst(480, 540, 40); burst(1440, 540, 40); }
+    if (mode === 'cake') cakeTimer = setTimeout(() => { cake.classList.add('blown'); burst(460, 380, 60); }, 2200);
   }
   show(0);
   setInterval(() => show((cur + 1) % slides.length), SLIDE_MS);
 
-  /* ---------- Countdown to Dec 20, 2026 ---------- */
-  const target = new Date(2026, 11, 20, 0, 0, 0), dayAfter = new Date(2026, 11, 21);
+  /* ---------- Countdown to Christmas Day, Dec 25, 2026 ---------- */
+  const target = new Date(2026, 11, 25, 0, 0, 0), dayAfter = new Date(2026, 11, 26);
   const ids = ['cd-d','cd-h','cd-m','cd-s'].map(id => document.getElementById(id));
   const cd = document.getElementById('countdown'), msg = document.getElementById('partyMsg');
   let last = [];
@@ -351,7 +362,7 @@
     const now = new Date(), diff = target - now;
     if (diff <= 0) {
       cd.style.display = 'none'; msg.style.display = 'block';
-      msg.textContent = now < dayAfter ? "🎉 It's party day! 🎉" : '🎄 Thanks for celebrating with us! 🎄';
+      msg.textContent = now < dayAfter ? '🎄 Merry Christmas! 🎄' : '🎄 Happy Holidays from all of us! 🎄';
       return;
     }
     const vals = [Math.floor(diff/864e5), Math.floor(diff/36e5)%24, Math.floor(diff/6e4)%60, Math.floor(diff/1e3)%60];
