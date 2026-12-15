@@ -430,7 +430,19 @@
   tickCd(); setInterval(tickCd, 1000);
 
   /* Reload once a day so a screen left running stays fresh */
-  setTimeout(() => location.reload(), 24 * 60 * 60 * 1000);
+  setTimeout(() => location.replace(location.pathname + '?v=' + Date.now()), 24 * 60 * 60 * 1000);
+
+  // Auto-update: every 3 minutes, check whether a newer version was published; if so, reload past the cache.
+  const PAGE_VERSION = 'v-2026-12-15-b';
+  setInterval(async () => {
+    try {
+      const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const t = await r.text();
+      const m = t.match(/PAGE_VERSION = '([^']+)'/);
+      if (m && m[1] !== PAGE_VERSION) location.replace(location.pathname + '?v=' + Date.now());
+    } catch (e) { /* offline: try again next time */ }
+  }, 3 * 60 * 1000);
 })();
 </script>
 </body>
