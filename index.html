@@ -129,6 +129,17 @@
   .dots{position:absolute;bottom:34px;right:50px;display:flex;gap:16px;z-index:60}
   .dot{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.35);transition:all .4s}
   .dot.on{background:#fff;width:46px;border-radius:9px}
+
+  /* ===== LITE MODE: less movement for slow display receivers ===== */
+  .bday-bg,.bday-bg2,.finale-bg{animation:none!important;background-size:100% 100%!important}
+  .slide{transform:none!important;transition:opacity .8s ease!important}
+  h1.bday span,.emoji-row span,.star,.orn,.bulb{animation:none!important}
+  .bulb{opacity:1}
+  .slide:not(.active) .name{animation:none}
+  .name{background:none!important;color:var(--yellow)!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;text-shadow:0 8px 0 rgba(0,0,0,.18)}
+  .hl,.hl-gold{text-shadow:none!important}
+  .slide.active .in{animation-duration:.6s!important}
+  .balloon{animation-duration:22s!important}
 </style>
 </head>
 <body>
@@ -244,7 +255,7 @@
   /* ---------- Balloons ---------- */
   const colors = ['#ff4f9a','#ffd23f','#2ec4b6','#7b2ff7','#ff9f1c','#3fa7ff','#ffffff'];
   document.querySelectorAll('.balloons').forEach(wrap => {
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 4; i++) {
       const b = document.createElement('div'); b.className = 'balloon';
       b.style.background = colors[i % colors.length];
       b.style.left = (Math.random() * 96) + '%';
@@ -293,7 +304,7 @@
     const dt = Math.min((now - lastT) / 16.667, 4); lastT = now;
     ctx.clearRect(0,0,W,H);
     if (mode === 'confetti' || mode === 'cake' || mode === 'both') {
-      rainAcc += dt; const every = mode === 'both' ? 40 : 24;
+      rainAcc += dt; const every = 90;
       if (rainAcc >= every) { rainAcc = 0; rain(1); }
     }
     for (let i = confetti.length - 1; i >= 0; i--) {
@@ -306,7 +317,7 @@
       ctx.restore();
       if (p.y > H + 60) confetti.splice(i, 1);
     }
-    const want = (mode === 'snow') ? 80 : (mode === 'both' ? 40 : 0);
+    const want = (mode === 'snow') ? 35 : (mode === 'both' ? 15 : 0);
     while (snow.length < want) snow.push({ x: Math.random()*W, y: -20 - Math.random()*H*.6, r: 3+Math.random()*6, vy: 1+Math.random()*2.4, ph: Math.random()*6.28 });
     ctx.fillStyle = 'rgba(255,255,255,.9)';
     for (let i = snow.length - 1; i >= 0; i--) {
@@ -340,8 +351,8 @@
 
     mode = s.dataset.fx === 'cake' ? 'cake' : s.dataset.fx;
     clearTimeout(cakeTimer); cake.classList.remove('blown');
-    if (mode === 'confetti') { burst(480, 540, 12); burst(1440, 540, 12); }
-    if (mode === 'cake') cakeTimer = setTimeout(() => { cake.classList.add('blown'); burst(460, 380, 20); }, 2200);
+    if (mode === 'confetti') { burst(480, 540, 8); burst(1440, 540, 8); }
+    if (mode === 'cake') cakeTimer = setTimeout(() => { cake.classList.add('blown'); burst(460, 380, 12); }, 2200);
   }
   show(0);
   setInterval(() => show((cur + 1) % slides.length), SLIDE_MS);
