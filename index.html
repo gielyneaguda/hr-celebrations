@@ -32,7 +32,7 @@
   .kicker{font-weight:800;letter-spacing:.3em;text-transform:uppercase;font-size:30px;background:rgba(255,255,255,.18);padding:14px 34px;border-radius:999px;margin-bottom:30px}
   h1.bday{font-size:170px;line-height:1;font-weight:900;text-shadow:0 10px 0 rgba(0,0,0,.18)}
   h1.bday span{display:inline-block;animation:bounce 1.6s ease-in-out infinite}
-  .name{display:block;font-size:240px;line-height:1.05;font-weight:900;background:linear-gradient(90deg,var(--yellow),#fff,var(--yellow));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite;filter:drop-shadow(0 10px 0 rgba(0,0,0,.18))}
+  .name{display:block;font-size:240px;line-height:1.05;font-weight:900;background:linear-gradient(90deg,var(--yellow),#fff,var(--yellow));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
   @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
   @keyframes shine{to{background-position:200% center}}
   .bday-date{margin-top:34px;font-size:56px;font-weight:900;background:rgba(0,0,0,.18);padding:16px 44px;border-radius:999px}
@@ -77,7 +77,8 @@
   .bulb:nth-child(4n+2){background:var(--gold);color:var(--gold);animation-delay:.3s}
   .bulb:nth-child(4n+3){background:#3fa7ff;color:#3fa7ff;animation-delay:.6s}
   .bulb:nth-child(4n+4){background:#3ddc84;color:#3ddc84;animation-delay:.9s}
-  @keyframes glow{from{opacity:.35;box-shadow:none}to{opacity:1;box-shadow:0 0 24px 6px currentColor}}
+  .bulb{box-shadow:0 0 18px 4px currentColor}
+  @keyframes glow{from{opacity:.35}to{opacity:1}}
 
   .xmas-row{display:flex;align-items:center;gap:110px;position:relative;z-index:3}
   .tree{position:relative;width:460px;height:600px;flex:none}
@@ -89,7 +90,7 @@
   .t3{top:266px;border-left-width:230px;border-right-width:230px;border-bottom-width:230px;border-bottom-color:#146a37}
   .trunk{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:78px;height:92px;background:#7a4a24;border-radius:6px}
   .orn{position:absolute;width:28px;height:28px;border-radius:50%;animation:twinkle 1.6s ease-in-out infinite alternate;z-index:2}
-  @keyframes twinkle{from{filter:brightness(.7)}to{filter:brightness(1.4);box-shadow:0 0 18px currentColor}}
+  @keyframes twinkle{from{opacity:.55}to{opacity:1}}
   .gift{position:absolute;bottom:0;width:86px;height:72px;border-radius:6px}
   .gift::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:14px;transform:translateX(-50%);background:var(--gold)}
   .gift::after{content:"";position:absolute;top:50%;left:0;right:0;height:14px;transform:translateY(-50%);background:var(--gold)}
@@ -132,7 +133,7 @@
 </head>
 <body>
 <div id="stage">
-  <canvas id="fx" width="1920" height="1080" aria-hidden="true"></canvas>
+  <canvas id="fx" width="960" height="540" aria-hidden="true"></canvas>
 
   <!-- Birthday slides are generated from CELEBRANTS (see script) and inserted here -->
   <template id="bdayTpl">
@@ -218,6 +219,7 @@
      To add someone: { name: 'First Last', date: 'December 31' } */
   const CELEBRANTS = [
     { name: 'Dionilo Mansujer', date: 'December 14' },
+    { name: 'Patrick Perez', date: 'December 14' },
   ];
   const tpl = document.getElementById('bdayTpl');
   const bgs = ['bday-bg', 'bday-bg2'];
@@ -242,7 +244,7 @@
   /* ---------- Balloons ---------- */
   const colors = ['#ff4f9a','#ffd23f','#2ec4b6','#7b2ff7','#ff9f1c','#3fa7ff','#ffffff'];
   document.querySelectorAll('.balloons').forEach(wrap => {
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 7; i++) {
       const b = document.createElement('div'); b.className = 'balloon';
       b.style.background = colors[i % colors.length];
       b.style.left = (Math.random() * 96) + '%';
@@ -256,7 +258,7 @@
   });
 
   /* ---------- Lights & ornaments ---------- */
-  document.querySelectorAll('.lights').forEach(l => { for (let i = 0; i < 28; i++) { const d = document.createElement('div'); d.className = 'bulb'; l.appendChild(d); } });
+  document.querySelectorAll('.lights').forEach(l => { for (let i = 0; i < 16; i++) { const d = document.createElement('div'); d.className = 'bulb'; l.appendChild(d); } });
   const tree = document.querySelector('.tree');
   const ornColors = ['#e63946','#f4c430','#3fa7ff','#ff4f9a','#ffffff'];
   [[48,180],[56,215],[38,300],[62,285],[28,410],[50,395],[72,420],[44,470],[22,485],[80,490]].forEach(([x,y],i) => {
@@ -268,13 +270,15 @@
   });
 
   /* ---------- Particles (confetti + snow) ---------- */
+  /* Canvas is drawn at half resolution (960x540) and stretched by CSS: 4x fewer pixels for slow screens */
   const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
+  ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
   const W = 1920, H = 1080;
   const confetti = [], snow = [];
   const cColors = ['#ff4f9a','#ffd23f','#2ec4b6','#7b2ff7','#ff9f1c','#3fa7ff','#3ddc84'];
   let mode = 'confetti';
-  const MAX_CONFETTI = 220;
-  function burst(x, y, count = 60){
+  const MAX_CONFETTI = 60;
+  function burst(x, y, count = 20){
     for (let i = 0; i < count && confetti.length < MAX_CONFETTI; i++) {
       const a = Math.random() * Math.PI * 2, sp = 6 + Math.random() * 16;
       confetti.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 10, w: 10+Math.random()*10, h: 14+Math.random()*16, r: Math.random()*6, vr: (Math.random()-.5)*.4, c: cColors[i % cColors.length], life: 0 });
@@ -283,26 +287,31 @@
   function rain(count = 1){
     for (let i = 0; i < count && confetti.length < MAX_CONFETTI; i++) confetti.push({ x: Math.random()*W, y: -30, vx:(Math.random()-.5)*3, vy:3+Math.random()*4, w:10+Math.random()*10, h:14+Math.random()*16, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:cColors[(Math.random()*7)|0], life:0 });
   }
-  let frameN = 0;
-  function frame(){
-    frameN++;
+  /* Motion is time-based: on a slow screen pieces skip ahead instead of crawling */
+  let lastT = performance.now(), rainAcc = 0;
+  function frame(now){
+    const dt = Math.min((now - lastT) / 16.667, 4); lastT = now;
     ctx.clearRect(0,0,W,H);
-    if ((mode === 'confetti' || mode === 'cake' || mode === 'both') && frameN % (mode === 'both' ? 16 : 10) === 0) rain(1);
+    if (mode === 'confetti' || mode === 'cake' || mode === 'both') {
+      rainAcc += dt; const every = mode === 'both' ? 40 : 24;
+      if (rainAcc >= every) { rainAcc = 0; rain(1); }
+    }
     for (let i = confetti.length - 1; i >= 0; i--) {
       const p = confetti[i];
-      p.vy += 0.35; p.vx *= 0.985; p.vy = Math.min(p.vy * 0.985, 9); p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+      p.vy += 0.35*dt; const drag = Math.pow(0.985, dt); p.vx *= drag; p.vy = Math.min(p.vy * drag, 9);
+      p.x += p.vx*dt; p.y += p.vy*dt; p.r += p.vr*dt; p.life += dt;
       const k = Math.abs(Math.cos(p.life * .1));
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
       ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h*k/2, p.w, p.h*k + 1);
       ctx.restore();
       if (p.y > H + 60) confetti.splice(i, 1);
     }
-    const want = (mode === 'snow') ? 260 : (mode === 'both' ? 120 : 0);
-    while (snow.length < want) snow.push({ x: Math.random()*W, y: -20 - Math.random()*H*.6, r: 2.5+Math.random()*6, vy: 1+Math.random()*2.4, ph: Math.random()*6.28 });
+    const want = (mode === 'snow') ? 80 : (mode === 'both' ? 40 : 0);
+    while (snow.length < want) snow.push({ x: Math.random()*W, y: -20 - Math.random()*H*.6, r: 3+Math.random()*6, vy: 1+Math.random()*2.4, ph: Math.random()*6.28 });
     ctx.fillStyle = 'rgba(255,255,255,.9)';
     for (let i = snow.length - 1; i >= 0; i--) {
-      const f = snow[i]; f.ph += .02; f.y += f.vy; f.x += Math.sin(f.ph);
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+      const f = snow[i]; f.ph += .02*dt; f.y += f.vy*dt; f.x += Math.sin(f.ph)*dt;
+      ctx.fillRect(f.x - f.r/2, f.y - f.r/2, f.r, f.r);
       if (f.y > H + 20) { if (snow.length > want) snow.splice(i, 1); else { f.y = -20; f.x = Math.random()*W; } }
     }
     requestAnimationFrame(frame);
@@ -331,8 +340,8 @@
 
     mode = s.dataset.fx === 'cake' ? 'cake' : s.dataset.fx;
     clearTimeout(cakeTimer); cake.classList.remove('blown');
-    if (mode === 'confetti') { burst(480, 540, 40); burst(1440, 540, 40); }
-    if (mode === 'cake') cakeTimer = setTimeout(() => { cake.classList.add('blown'); burst(460, 380, 60); }, 2200);
+    if (mode === 'confetti') { burst(480, 540, 12); burst(1440, 540, 12); }
+    if (mode === 'cake') cakeTimer = setTimeout(() => { cake.classList.add('blown'); burst(460, 380, 20); }, 2200);
   }
   show(0);
   setInterval(() => show((cur + 1) % slides.length), SLIDE_MS);
