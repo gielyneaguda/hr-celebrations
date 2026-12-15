@@ -141,6 +141,7 @@
   .hol-name{font-size:36px;font-weight:900;margin-top:26px;background:var(--red);border-radius:999px;padding:12px 10px}
   /* notice */
   .notice-bg{background:linear-gradient(135deg,#0b5d3b 0%,#127a4d 50%,#0a3d2a 100%)}
+  .ga-bg{background:linear-gradient(135deg,#3b1a6b 0%,#5e2ca5 50%,#2a1250 100%)}
   .ape-bg{background:linear-gradient(135deg,#0b3d6b 0%,#1565a8 50%,#0a2a4d 100%)}
   .notice-icon{font-size:150px;line-height:1;margin-bottom:24px}
 
@@ -245,6 +246,17 @@
       <div class="kicker in d1">📌 Reminder 📌</div>
       <h2 class="xmas in d2" style="font-size:104px;text-align:center"><span class="hl-gold">Valley Golf Sticker</span><br>requirements</h2>
       <p class="sub in d3" style="margin-top:44px;font-size:50px;font-weight:800;max-width:1720px">We are now collecting the requirements for the Valley Golf sticker.<br>Please go to the <span style="color:var(--yellow)">Business Office</span> to submit yours.</p>
+    </div>
+  </section>
+
+  <!-- General Assembly -->
+  <section class="slide ga-bg" data-fx="none">
+    <div class="content">
+      <div class="notice-icon in d1">🤝</div>
+      <div class="kicker in d1">📢 Announcement 📢</div>
+      <h2 class="xmas in d2" style="font-size:110px;text-align:center"><span class="hl-gold">General Assembly</span></h2>
+      <p class="sub in d3" style="margin-top:20px;font-size:52px;font-weight:800">for Staff and Missionaries</p>
+      <p class="sub in d4" style="margin-top:36px;font-size:60px;font-weight:900">📅 Friday, January 22, 2027 &nbsp;·&nbsp; 🕑 2:00 PM<br>📍 CCS Auditorium</p>
     </div>
   </section>
 
@@ -433,7 +445,7 @@
   setTimeout(() => location.replace(location.pathname + '?v=' + Date.now()), 24 * 60 * 60 * 1000);
 
   // Auto-update: every 3 minutes, check whether a newer version was published; if so, reload past the cache.
-  const PAGE_VERSION = 'v-2026-12-15-b';
+  const PAGE_VERSION = 'v-2026-12-15-c';
   setInterval(async () => {
     try {
       const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
